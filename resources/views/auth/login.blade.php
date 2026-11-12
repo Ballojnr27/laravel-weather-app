@@ -41,6 +41,10 @@
                 {{ __('Login') }}
             </button>
 
+            <div class="text-center mt-3 text-sm">
+                <a href="{{ route('password.request') }}" class="text-blue-700 hover:underline">Forgot your password?</a>
+            </div>
+
             <div class="text-center mt-4 text-sm">
                 Don't have an account?
                 <a href="/register" class="text-blue-700 hover:underline">Register</a>
