@@ -30,7 +30,7 @@ class WeatherController extends Controller
             $response = $client->get('https://api.openweathermap.org/data/2.5/weather', [
                 'query' => [
                     'q' => $location,
-                    'appid' => env('OPENWEATHERMAP_API_KEY'),
+                    'appid' => config('services.openweathermap.key'),
                     'units' => 'metric',
                 ],
             ]);
@@ -59,7 +59,7 @@ class WeatherController extends Controller
 
 
                 SearchHistory::create([
-                    'user_id' => Auth::user()->id,
+                    'user_id' => Auth::id(),
                     'location' => $location,
                     'country' => $data['sys']['country'] ?? 'N/A',
                     'weather_data' => $weatherData,
@@ -93,7 +93,7 @@ class WeatherController extends Controller
 
 
         // Fetch all search history data
-        $searchHistory = SearchHistory::where('user_id', Auth::user()->id)->orderBy('searched_at', 'desc')->get();
+        $searchHistory = SearchHistory::where('user_id', Auth::id())->orderBy('searched_at', 'desc')->get();
 
 
         return view('search_history', ['searchHistory' => $searchHistory]);

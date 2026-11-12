@@ -19,6 +19,9 @@ use Illuminate\Http\Request;
 */
 
 Route::get('/run-migrations', function () {
+    if (! App::isLocal()) {
+        abort(403);
+    }
     Artisan::call('migrate', ['--force' => true]);
     return '✅ Migrations ran successfully!';
 });
@@ -34,5 +37,5 @@ Route::get('/search-history', [App\Http\Controllers\WeatherController::class, 'v
 Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home')->middleware('auth');
-Route::get('/weather', [App\Http\Controllers\WeatherController::class, 'index']);
-Route::get('/show', [App\Http\Controllers\WeatherController::class, 'getWeatherData'])->name('show');
+Route::get('/weather', [App\Http\Controllers\WeatherController::class, 'index'])->middleware('auth');
+Route::get('/show', [App\Http\Controllers\WeatherController::class, 'getWeatherData'])->name('show')->middleware('auth');
