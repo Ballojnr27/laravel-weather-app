@@ -1,11 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Models\User;
-use App\Http\Controllers\Auth\LoginController;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\WeatherController;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +22,7 @@ Route::get('/run-migrations', function () {
         abort(403);
     }
     Artisan::call('migrate', ['--force' => true]);
+
     return '✅ Migrations ran successfully!';
 });
 
@@ -30,12 +30,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-
-Route::get('/search-history', [App\Http\Controllers\WeatherController::class, 'viewSearchHistory'])->name('history')->middleware('auth');
-
+Route::get('/search-history', [WeatherController::class, 'viewSearchHistory'])->name('history')->middleware('auth');
 
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home')->middleware('auth');
-Route::get('/weather', [App\Http\Controllers\WeatherController::class, 'index'])->middleware('auth');
-Route::get('/show', [App\Http\Controllers\WeatherController::class, 'getWeatherData'])->name('show')->middleware('auth');
+Route::get('/home', [HomeController::class, 'index'])->name('home')->middleware('auth');
+Route::get('/weather', [WeatherController::class, 'index'])->middleware('auth');
+Route::get('/show', [WeatherController::class, 'getWeatherData'])->name('show')->middleware('auth');

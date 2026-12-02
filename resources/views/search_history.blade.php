@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <title>Search History</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css'])
 </head>
 
 <body class="bg-gradient-to-br from-blue-600 to-indigo-800 min-h-screen text-white">

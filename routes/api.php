@@ -2,10 +2,6 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Models\User;
-use App\Http\Controllers\Auth\LoginController;
-use Illuminate\Support\Facades\Auth;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -21,8 +17,3 @@ use Illuminate\Support\Facades\Auth;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
-
-Auth::routes();
-
-Route::get('/weather', [App\Http\Controllers\WeatherController::class, 'index']);
-Route::get('/show', [App\Http\Controllers\WeatherController::class, 'getWeatherData'])->name('show');

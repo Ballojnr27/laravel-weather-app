@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Login | Weather App</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css'])
 </head>
 <body class="bg-gradient-to-b from-blue-400 to-indigo-600 min-h-screen flex items-center justify-center p-4 text-gray-900">
 
