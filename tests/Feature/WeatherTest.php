@@ -72,6 +72,36 @@ class WeatherTest extends TestCase
         $this->assertDatabaseCount('search_history', 0);
     }
 
+    public function test_provider_failure_shows_a_friendly_error(): void
+    {
+        Http::fake([
+            'api.openweathermap.org/*' => Http::response([], 500),
+        ]);
+
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/show?location=London');
+
+        $response->assertOk();
+        $response->assertSee('An error occurred while fetching the weather data');
+        $this->assertDatabaseCount('search_history', 0);
+    }
+
+    public function test_weather_search_is_rate_limited(): void
+    {
+        Http::fake([
+            'api.openweathermap.org/*' => Http::response($this->fakeWeatherResponse(), 200),
+        ]);
+
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->actingAs($user)->get('/show?location=London')->assertOk();
+        }
+
+        $this->actingAs($user)->get('/show?location=London')->assertStatus(429);
+    }
+
     public function test_a_location_is_required(): void
     {
         $user = User::factory()->create();

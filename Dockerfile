@@ -1,39 +1,41 @@
-# Use official PHP + Apache image
+# syntax=docker/dockerfile:1
+
+# ---- Frontend assets ----
+FROM node:20-alpine AS assets
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+# ---- Application ----
 FROM php:8.2-apache
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    git unzip zip curl libpng-dev libonig-dev libxml2-dev libzip-dev \
-    && docker-php-ext-install pdo_mysql mbstring zip exif pcntl
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git unzip zip curl libpng-dev libonig-dev libxml2-dev libzip-dev \
+    && docker-php-ext-install pdo_mysql mbstring zip exif pcntl \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
 
-# Enable Apache mod_rewrite for Laravel routing
-RUN a2enmod rewrite
-
+# Serve Laravel from its public directory.
 RUN sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|' /etc/apache2/sites-available/000-default.conf
 
-
-# Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Set working directory inside container
 WORKDIR /var/www/html
 
-# Copy all Laravel files to the container
 COPY . .
+COPY --from=assets /app/public/build ./public/build
 
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && chown -R www-data:www-data storage bootstrap/cache
 
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
-# Set proper permissions
-RUN chown -R www-data:www-data \
-    /var/www/html/storage \
-    /var/www/html/bootstrap/cache
-
-# Expose the container's HTTP port
 EXPOSE 80
 
-
-
-
-# Run Apache in the foreground
-CMD ["apache2-foreground"]
+ENTRYPOINT ["entrypoint.sh"]

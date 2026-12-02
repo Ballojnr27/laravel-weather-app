@@ -4,6 +4,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\WeatherController;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,10 +31,20 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/health', function () {
+    try {
+        DB::select('select 1');
+
+        return response()->json(['status' => 'ok', 'database' => 'up']);
+    } catch (\Throwable $e) {
+        return response()->json(['status' => 'error', 'database' => 'down'], 503);
+    }
+});
+
 Route::get('/search-history', [WeatherController::class, 'viewSearchHistory'])->name('history')->middleware('auth');
 
 Auth::routes();
 
 Route::get('/home', [HomeController::class, 'index'])->name('home')->middleware('auth');
 Route::get('/weather', [WeatherController::class, 'index'])->middleware('auth');
-Route::get('/show', [WeatherController::class, 'getWeatherData'])->name('show')->middleware('auth');
+Route::get('/show', [WeatherController::class, 'getWeatherData'])->name('show')->middleware(['auth', 'throttle:weather-search']);

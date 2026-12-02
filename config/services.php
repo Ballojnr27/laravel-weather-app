@@ -33,6 +33,8 @@ return [
 
     'openweathermap' => [
         'key' => env('OPENWEATHERMAP_API_KEY'),
+        'url' => env('OPENWEATHERMAP_URL', 'https://api.openweathermap.org/data/2.5/weather'),
+        'cache_ttl' => env('OPENWEATHERMAP_CACHE_TTL', 10), // minutes
     ],
 
 ];

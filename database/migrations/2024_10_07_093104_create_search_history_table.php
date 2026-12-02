@@ -34,4 +34,3 @@ class CreateSearchHistoryTable extends Migration
         Schema::dropIfExists('search_history');
     }
 }
-

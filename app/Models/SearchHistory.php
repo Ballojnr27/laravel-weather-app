@@ -11,7 +11,7 @@ class SearchHistory extends Model
 
     protected $table = 'search_history';
 
-    protected $fillable = ['user_id','location', 'country', 'weather_data', 'searched_at'];
+    protected $fillable = ['user_id', 'location', 'country', 'weather_data', 'searched_at'];
 
     // Cast weather_data to an array
     protected $casts = [
