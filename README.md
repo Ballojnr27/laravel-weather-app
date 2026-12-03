@@ -53,7 +53,7 @@ weather provider can be swapped in without touching the controller.
 
 - PHP 8.2 or newer with `pdo_mysql`
 - Composer
-- Node.js 16+ and npm
+- Node.js 22+ and npm
 - MySQL
 - An OpenWeatherMap API key
 

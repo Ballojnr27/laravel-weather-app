@@ -17,7 +17,7 @@ services:
       DB_DATABASE: weatherapp
       DB_USERNAME: weatherapp
       DB_PASSWORD: secret
-      CACHE_DRIVER: file
+      CACHE_STORE: file
       SESSION_DRIVER: file
       QUEUE_CONNECTION: sync
       OPENWEATHERMAP_API_KEY: ${OPENWEATHERMAP_API_KEY:?Set OPENWEATHERMAP_API_KEY in .env}
