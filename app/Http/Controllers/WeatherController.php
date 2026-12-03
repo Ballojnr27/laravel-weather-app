@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 class WeatherController extends Controller
 {
-    public function __construct(private readonly WeatherService $weather)
-    {
-    }
+    public function __construct(private readonly WeatherService $weather) {}
 
     /**
      * The weather search lives on the home screen, so redirect there.

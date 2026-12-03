@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Cache;
 
 final class WeatherService
 {
-    public function __construct(private readonly WeatherProvider $provider)
-    {
-    }
+    public function __construct(private readonly WeatherProvider $provider) {}
 
     /**
      * Fetch the current weather, using the cache to avoid hammering the

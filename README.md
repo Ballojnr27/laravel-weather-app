@@ -39,7 +39,7 @@ weather provider can be swapped in without touching the controller.
 
 | Layer | Technology |
 |---|---|
-| Backend | PHP 8.0+, Laravel 9 |
+| Backend | PHP 8.2+, Laravel 12 |
 | Auth | `laravel/ui` (Blade scaffolding), Laravel Sanctum |
 | HTTP client | Laravel HTTP client (Guzzle under the hood) |
 | Database | MySQL (Eloquent) |
@@ -51,7 +51,7 @@ weather provider can be swapped in without touching the controller.
 
 ## Requirements
 
-- PHP 8.0.2 or newer with `pdo_mysql`
+- PHP 8.2 or newer with `pdo_mysql`
 - Composer
 - Node.js 16+ and npm
 - MySQL
@@ -114,7 +114,7 @@ real API. Unit tests cover the caching layer.
 
 ### Docker Compose
 
-`docker-compose.yml` runs the app (Apache + PHP 8.2) and MySQL. The container
+`docker-compose.yml` runs the app (Apache + PHP 8.4) and MySQL. The container
 entrypoint caches config/views, waits for the database and runs migrations.
 
 ```bash

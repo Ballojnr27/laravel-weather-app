@@ -17,8 +17,7 @@ final class WeatherData
         public readonly int|float|string $pressure,
         public readonly int|float|string $clouds,
         public readonly int|float|string $rain,
-    ) {
-    }
+    ) {}
 
     /**
      * Build a DTO from the raw OpenWeatherMap response.

@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build
 
 # ---- Application ----
-FROM php:8.2-apache
+FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip zip curl libpng-dev libonig-dev libxml2-dev libzip-dev \
