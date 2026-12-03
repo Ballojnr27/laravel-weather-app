@@ -36,7 +36,7 @@ Route::get('/health', function () {
         DB::select('select 1');
 
         return response()->json(['status' => 'ok', 'database' => 'up']);
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         return response()->json(['status' => 'error', 'database' => 'down'], 503);
     }
 });
