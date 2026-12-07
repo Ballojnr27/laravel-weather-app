@@ -1,81 +1,115 @@
-<!DOCTYPE html>
-<html lang="en">
+@php
+    // The results page wears the sky that matches the forecast it is showing.
+    // OpenWeatherMap icon codes: 01 clear, 02-04 clouds, 09-10 rain,
+    // 11 storm, 13 snow, 50 mist. The trailing letter (d/n) is day or night.
+    $variant = 'storm';
 
-<head>
-    <meta charset="UTF-8">
-    <title>Weather Results</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @vite(['resources/css/app.css'])
-</head>
+    if (isset($weatherData)) {
+        $icon = $weatherData['icon'] ?? '';
+        $code = substr($icon, 0, 2);
+        $isNight = str_ends_with($icon, 'n');
+        $description = strtolower($weatherData['description'] ?? '');
 
-<body
-    class="bg-gradient-to-b from-blue-500 to-indigo-700 min-h-screen flex items-center justify-center p-4 text-white font-sans">
+        $variant = match ($code) {
+            '01' => $isNight ? 'night' : 'clear',
+            '02', '03', '04' => $isNight ? 'night' : 'cloudy',
+            '09', '10' => 'rain',
+            '11' => 'storm',
+            '13' => 'snow',
+            '50' => 'mist',
+            default => match (true) {
+                str_contains($description, 'clear') || str_contains($description, 'sun') => 'clear',
+                str_contains($description, 'snow') => 'snow',
+                str_contains($description, 'rain') || str_contains($description, 'drizzle') => 'rain',
+                str_contains($description, 'cloud') => 'cloudy',
+                str_contains($description, 'mist') || str_contains($description, 'fog') => 'mist',
+                default => 'storm',
+            },
+        };
+    }
+@endphp
 
-    <div class="absolute top-4 right-4 flex gap-4 text-sm">
-        <a href="/home" class="bg-white text-blue-800 font-semibold py-1 px-3 rounded shadow hover:bg-blue-100">
-            Home
-        </a>
-        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="inline">
-            @csrf
-            <button type="submit"
-                class="bg-white text-blue-800 font-semibold py-1 px-3 rounded shadow hover:bg-blue-100">
-                Logout
-            </button>
-        </form>
+<x-page-layout :variant="$variant" mainClass="flex flex-1 items-center" title="Weather Results — {{ config('app.name', 'Weather App') }}">
+    <x-slot:header>
+        @include('partials.app-header')
+    </x-slot:header>
+
+    <div class="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-10 sm:px-6 lg:py-16">
+        <div class="glass-strong reveal is-visible w-full rounded-[1.75rem] p-6 sm:p-8">
+            @if (isset($error))
+                <div class="text-center">
+                    <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-rose-500/20 text-3xl"
+                        aria-hidden="true">
+                        ⛈️
+                    </div>
+                    <h1 class="mt-5 text-2xl font-extrabold tracking-tight">Forecast unavailable</h1>
+                    <p class="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-blue-100/75">{{ $error }}</p>
+                    <a href="{{ route('home') }}" class="btn btn--primary mt-7">Try another city</a>
+                </div>
+            @elseif (isset($weatherData))
+                <div class="text-center">
+                    <span class="section-eyebrow">
+                        <span class="pulse-dot"></span>
+                        Current conditions
+                    </span>
+                    <h1 class="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                        {{ $location }}, {{ $weatherData['country'] }}
+                    </h1>
+                    <p class="mt-1 text-sm text-blue-100/60">{{ \Carbon\Carbon::now()->format('l, F jS, Y') }}</p>
+                </div>
+
+                <div class="mt-7 flex flex-col items-center justify-between gap-5 sm:flex-row">
+                    <div class="text-center sm:text-left">
+                        <p class="weather-temp">{{ $weatherData['temp_avg'] }}°C</p>
+                        <p class="mt-1 text-lg capitalize text-blue-100/80">{{ $weatherData['description'] }}</p>
+                    </div>
+
+                    @if (!empty($weatherData['icon']))
+                        <img src="https://openweathermap.org/img/wn/{{ $weatherData['icon'] }}@4x.png"
+                            alt="{{ $weatherData['description'] }}"
+                            class="h-24 w-24 drop-shadow-[0_18px_30px_rgba(2,6,23,0.55)]">
+                    @endif
+                </div>
+
+                <div class="mt-7 grid grid-cols-2 gap-3">
+                    <div class="weather-metric">
+                        <p class="text-[0.65rem] uppercase tracking-wider text-blue-100/55">Humidity</p>
+                        <p class="mt-1 text-lg font-bold">{{ $weatherData['humidity'] }}%</p>
+                    </div>
+                    <div class="weather-metric">
+                        <p class="text-[0.65rem] uppercase tracking-wider text-blue-100/55">Wind</p>
+                        <p class="mt-1 text-lg font-bold">{{ $weatherData['wind'] }} km/h</p>
+                    </div>
+                </div>
+
+                <div class="mt-5 space-y-2 border-t border-white/10 pt-5 text-sm">
+                    <p class="flex items-center justify-between gap-4">
+                        <span class="text-blue-100/60">Min / Max</span>
+                        <span class="font-semibold">{{ $weatherData['temp_min'] }}°C / {{ $weatherData['temp_max'] }}°C</span>
+                    </p>
+                    <p class="flex items-center justify-between gap-4">
+                        <span class="text-blue-100/60">Pressure</span>
+                        <span class="font-semibold">{{ $weatherData['pressure'] }} hPa</span>
+                    </p>
+                    <p class="flex items-center justify-between gap-4">
+                        <span class="text-blue-100/60">Cloud coverage</span>
+                        <span class="font-semibold">{{ $weatherData['clouds'] }}%</span>
+                    </p>
+                    <p class="flex items-center justify-between gap-4">
+                        <span class="text-blue-100/60">Rain (last 1h)</span>
+                        <span class="font-semibold">{{ $weatherData['rain'] }}</span>
+                    </p>
+                </div>
+            @else
+                <p class="text-center text-sm text-blue-100/75">
+                    Weather data is unavailable. Please try again.
+                </p>
+            @endif
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <a href="{{ route('home') }}" class="btn btn--ghost !px-5 !py-2.5 text-sm">Search another city</a>
+            <a href="{{ route('history') }}" class="btn btn--ghost !px-5 !py-2.5 text-sm">View history</a>
+        </div>
     </div>
-
-    <div class="w-full max-w-md bg-white/10 backdrop-blur-md rounded-2xl shadow-lg p-6 space-y-6">
-
-        @if (isset($error))
-            <div class="bg-red-600 text-white text-center py-3 px-4 rounded-lg">
-                {{ $error }}
-            </div>
-        @elseif(isset($weatherData))
-            <!-- Header -->
-            <div class="text-center">
-                <h1 class="text-2xl font-bold">{{ $location }}, {{ $weatherData['country'] }}</h1>
-                <p class="text-sm">{{ \Carbon\Carbon::now()->format('l, F jS, Y') }}</p>
-            </div>
-
-            <!-- Temperature & Icon -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="text-center sm:text-left">
-                    <p class="text-5xl font-bold">{{ $weatherData['temp_avg'] }}°C</p>
-                    <p class="capitalize text-lg">{{ $weatherData['description'] }}</p>
-                </div>
-                @if (!empty($weatherData['icon']))
-                    <img src="https://openweathermap.org/img/wn/{{ $weatherData['icon'] }}@4x.png" alt="Weather icon"
-                        class="w-24 h-24">
-                @endif
-
-            </div>
-
-            <!-- Key Metrics -->
-            <div class="grid grid-cols-2 gap-4 text-center text-white/90">
-                <div class="bg-white/20 p-3 rounded-lg">
-                    <p class="text-sm">Humidity</p>
-                    <p class="text-lg font-bold">{{ $weatherData['humidity'] }}%</p>
-                </div>
-                <div class="bg-white/20 p-3 rounded-lg">
-                    <p class="text-sm">Wind</p>
-                    <p class="text-lg font-bold">{{ $weatherData['wind'] }} km/h</p>
-                </div>
-            </div>
-
-            <!-- More Info -->
-            <div class="pt-4 border-t border-white/30 text-sm space-y-2">
-                <p><strong>Min Temp:</strong> {{ $weatherData['temp_min'] }}°C</p>
-                <p><strong>Max Temp:</strong> {{ $weatherData['temp_max'] }}°C</p>
-                <p><strong>Pressure:</strong> {{ $weatherData['pressure'] }} hPa</p>
-                <p><strong>Cloud Coverage:</strong> {{ $weatherData['clouds'] }}%</p>
-                <p><strong>Rain (last 1h):</strong> {{ $weatherData['rain'] }}</p>
-            </div>
-        @else
-            <p class="text-center">Weather data is unavailable. Please try again.</p>
-        @endif
-
-    </div>
-
-</body>
-
-</html>
+</x-page-layout>

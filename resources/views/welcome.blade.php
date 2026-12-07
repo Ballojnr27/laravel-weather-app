@@ -19,18 +19,8 @@
 <body class="landing-body antialiased">
     <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 
-    {{-- Animated sky backdrop --}}
-    <div class="sky" aria-hidden="true">
-        <div class="sky__gradient"></div>
-        <div class="sky__aurora"></div>
-        <div class="stars"></div>
-        <div class="sun"></div>
-        <div class="cloud cloud--1"></div>
-        <div class="cloud cloud--2"></div>
-        <div class="cloud cloud--3"></div>
-        <div class="cloud cloud--4"></div>
-        <div class="rain"></div>
-    </div>
+    {{-- Animated sky backdrop (shared across every page) --}}
+    @include('partials.sky', ['variant' => 'landing'])
 
     <div class="landing-content">
         {{-- Header --}}

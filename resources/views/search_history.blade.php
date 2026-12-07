@@ -1,51 +1,87 @@
-<!DOCTYPE html>
-<html lang="en">
+<x-page-layout variant="dusk" title="Search History — {{ config('app.name', 'Weather App') }}">
+    <x-slot:header>
+        @include('partials.app-header')
+    </x-slot:header>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Search History</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @vite(['resources/css/app.css'])
-</head>
+    <div class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:py-16">
+        <div class="reveal is-visible flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <span class="section-eyebrow">Your trail</span>
+                <h1 class="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">Search history</h1>
+                <p class="mt-3 max-w-xl text-sm leading-relaxed text-blue-100/70">
+                    Every city you have looked up, kept private to your account and ready to revisit.
+                </p>
+            </div>
 
-<body class="bg-gradient-to-br from-blue-600 to-indigo-800 min-h-screen text-white">
-
-    <div class="max-w-4xl mx-auto px-4 py-10">
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-3xl font-bold">Search History</h1>
-
-            <a href="/home" class="bg-white text-blue-800 font-semibold py-1 px-3 rounded shadow hover:bg-blue-100">
-                Home
+            <a href="{{ route('home') }}" class="btn btn--ghost shrink-0 !px-5 !py-2.5 text-sm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M19 12H5m5 5-5-5 5-5" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Back to dashboard
             </a>
         </div>
 
         @if ($searchHistory->isEmpty())
-            <p class="text-center text-lg">No search history available.</p>
+            <div class="glass reveal reveal-delay-1 is-visible mt-10 rounded-3xl px-6 py-16 text-center">
+                <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-3xl" aria-hidden="true">
+                    🌙
+                </div>
+                <h2 class="mt-5 text-xl font-bold">No searches yet</h2>
+                <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-blue-100/65">
+                    Search for a city from your dashboard and it will appear here the next time you need it.
+                </p>
+                <a href="{{ route('home') }}" class="btn btn--primary mt-6 !px-5 !py-2.5 text-sm">Find a city</a>
+            </div>
         @else
-            <div class="grid gap-6">
-                @foreach ($searchHistory as $history)
-                    <div class="bg-white/10 backdrop-blur-sm p-5 rounded-xl shadow-md">
-                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
-                            <div>
-                                <h2 class="text-xl font-semibold">{{ $history->location }}</h2>
-                                <p class="text-sm opacity-80">{{ $history->country }}</p>
+            <div class="mt-10 grid gap-5">
+                @foreach ($searchHistory as $index => $history)
+                    <article class="glass reveal is-visible rounded-3xl p-5 sm:p-6" style="transition-delay: {{ min($index, 5) * 0.06 }}s">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="flex items-start gap-4">
+                                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-400/35 to-indigo-500/35 text-xl"
+                                    aria-hidden="true">
+                                    🌤️
+                                </span>
+                                <div>
+                                    <h2 class="text-xl font-bold leading-tight">{{ $history->location }}</h2>
+                                    <p class="mt-0.5 text-sm text-blue-100/60">{{ $history->country }}</p>
+                                </div>
                             </div>
-                            <p class="text-sm mt-2 md:mt-0">Searched:
-                                {{ \Carbon\Carbon::parse($history->searched_at)->format('d M Y, h:i A') }}</p>
+
+                            <p class="text-xs text-blue-100/55 sm:text-right">
+                                <span class="block uppercase tracking-[0.14em]">Searched</span>
+                                <span class="mt-1 block text-sm text-blue-100/80">
+                                    {{ \Carbon\Carbon::parse($history->searched_at)->format('d M Y, h:i A') }}
+                                </span>
+                            </p>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 text-sm md:text-base">
-                            <div>💨 Wind: {{ $history->weather_data['wind'] }} m/s</div>
-                            <div>💧 Humidity: {{ $history->weather_data['humidity'] }}%</div>
-                            <div>🌡 Pressure: {{ $history->weather_data['pressure'] }} hPa</div>
-                            <div>☁️ Clouds: {{ $history->weather_data['clouds'] }}%</div>
-                            <div>🌤 Temp: {{ $history->weather_data['temp_avg'] }} °C</div>
+                        <div class="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-4 text-sm sm:grid-cols-3 lg:grid-cols-5">
+                            <div class="weather-metric">
+                                <p class="text-[0.65rem] uppercase tracking-wider text-blue-100/55">Wind</p>
+                                <p class="mt-1 font-semibold">{{ $history->weather_data['wind'] }} m/s</p>
+                            </div>
+                            <div class="weather-metric">
+                                <p class="text-[0.65rem] uppercase tracking-wider text-blue-100/55">Humidity</p>
+                                <p class="mt-1 font-semibold">{{ $history->weather_data['humidity'] }}%</p>
+                            </div>
+                            <div class="weather-metric">
+                                <p class="text-[0.65rem] uppercase tracking-wider text-blue-100/55">Pressure</p>
+                                <p class="mt-1 font-semibold">{{ $history->weather_data['pressure'] }} hPa</p>
+                            </div>
+                            <div class="weather-metric">
+                                <p class="text-[0.65rem] uppercase tracking-wider text-blue-100/55">Clouds</p>
+                                <p class="mt-1 font-semibold">{{ $history->weather_data['clouds'] }}%</p>
+                            </div>
+                            <div class="weather-metric col-span-2 sm:col-span-1">
+                                <p class="text-[0.65rem] uppercase tracking-wider text-blue-100/55">Temp</p>
+                                <p class="mt-1 font-semibold">{{ $history->weather_data['temp_avg'] }} °C</p>
+                            </div>
                         </div>
-                    </div>
+                    </article>
                 @endforeach
             </div>
         @endif
     </div>
-</body>
-
-</html>
+</x-page-layout>

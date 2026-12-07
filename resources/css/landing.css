@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Weather landing page — custom effects layered on top of Tailwind
-   Palette: sky blue -> indigo (matches the existing app gradient)
+   Weather app theme — animated skies and glass surfaces on top of Tailwind
+   Palette: sky blue -> indigo, with a variant for each page's purpose
    ========================================================================== */
 
 :root {
@@ -38,6 +38,25 @@ body.landing-body {
     color: #fff;
 }
 
+/* Shared shell for every inner page (dashboard, history, results, auth). */
+body.page-body {
+    background: #0b1220;
+    color: #fff;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+.page-body ::selection {
+    background: rgba(125, 211, 252, 0.45);
+    color: #fff;
+}
+
+.page-content {
+    position: relative;
+    z-index: 1;
+}
+
 /* --------------------------------------------------------------------------
    Animated sky backdrop
    -------------------------------------------------------------------------- */
@@ -48,16 +67,17 @@ body.landing-body {
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    background: var(--sky-base, linear-gradient(160deg, #2563eb 0%, #4338ca 52%, #1e1b4b 100%));
 }
 
 .sky__gradient {
     position: absolute;
     inset: -20%;
     background:
-        radial-gradient(45% 45% at 18% 22%, rgba(56, 189, 248, 0.55), transparent 65%),
-        radial-gradient(40% 40% at 82% 18%, rgba(129, 140, 248, 0.5), transparent 60%),
-        radial-gradient(55% 55% at 70% 85%, rgba(30, 27, 75, 0.75), transparent 70%);
-    animation: sky-drift 26s ease-in-out infinite alternate;
+        radial-gradient(45% 45% at 18% 22%, var(--glow-a, rgba(56, 189, 248, 0.55)), transparent 65%),
+        radial-gradient(40% 40% at 82% 18%, var(--glow-b, rgba(129, 140, 248, 0.5)), transparent 60%),
+        radial-gradient(55% 55% at 70% 85%, var(--glow-c, rgba(30, 27, 75, 0.75)), transparent 70%);
+    animation: sky-drift var(--sky-drift-speed, 26s) ease-in-out infinite alternate;
 }
 
 .sky__aurora {
@@ -65,14 +85,14 @@ body.landing-body {
     inset: -30%;
     background: conic-gradient(
         from 120deg at 50% 50%,
-        rgba(56, 189, 248, 0.16),
-        rgba(99, 102, 241, 0.05),
-        rgba(59, 130, 246, 0.18),
-        rgba(56, 189, 248, 0.16)
+        var(--aurora-a, rgba(56, 189, 248, 0.16)),
+        var(--aurora-b, rgba(99, 102, 241, 0.05)),
+        var(--aurora-c, rgba(59, 130, 246, 0.18)),
+        var(--aurora-a, rgba(56, 189, 248, 0.16))
     );
-    filter: blur(70px);
-    opacity: 0.75;
-    animation: aurora-spin 40s linear infinite;
+    filter: blur(var(--aurora-blur, 70px));
+    opacity: var(--aurora-opacity, 0.75);
+    animation: aurora-spin var(--aurora-speed, 40s) linear infinite;
 }
 
 @keyframes sky-drift {
@@ -134,16 +154,41 @@ body.landing-body {
     to { transform: rotate(360deg); }
 }
 
+/* Moon — shown on dusk / night / aurora skies */
+.moon {
+    position: absolute;
+    top: 8%;
+    right: 12%;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 32% 30%, rgba(148, 163, 184, 0.35), transparent 34%),
+        radial-gradient(circle at 68% 62%, rgba(148, 163, 184, 0.28), transparent 28%),
+        radial-gradient(circle at 36% 34%, #f8fafc, #e2e8f0 52%, #cbd5e1 100%);
+    box-shadow:
+        0 0 40px 12px rgba(226, 232, 240, 0.28),
+        0 0 120px 40px rgba(148, 163, 184, 0.16);
+    display: none;
+    opacity: 0.92;
+    animation: moon-float 14s ease-in-out infinite;
+}
+
+@keyframes moon-float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.02); }
+}
+
 /* Clouds */
 .cloud {
     position: absolute;
     width: 240px;
     height: 70px;
-    background: rgba(255, 255, 255, 0.5);
+    background: var(--cloud-color, rgba(255, 255, 255, 0.5));
     border-radius: 999px;
     filter: blur(1px);
     box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
-    opacity: 0.75;
+    opacity: var(--cloud-opacity, 0.75);
     will-change: transform;
 }
 
@@ -169,10 +214,10 @@ body.landing-body {
     right: 26px;
 }
 
-.cloud--1 { top: 14%; left: -260px; animation: cloud-drift 46s linear infinite; }
-.cloud--2 { top: 30%; left: -260px; transform: scale(0.72); opacity: 0.5; animation: cloud-drift 62s linear infinite; animation-delay: -18s; }
-.cloud--3 { top: 6%; left: -260px; transform: scale(1.2); opacity: 0.4; animation: cloud-drift 80s linear infinite; animation-delay: -40s; }
-.cloud--4 { top: 48%; left: -260px; transform: scale(0.55); opacity: 0.35; animation: cloud-drift 54s linear infinite; animation-delay: -8s; }
+.cloud--1 { top: 14%; left: -260px; animation: cloud-drift var(--cloud-speed-1, 46s) linear infinite; }
+.cloud--2 { top: 30%; left: -260px; transform: scale(0.72); opacity: calc(var(--cloud-opacity, 0.75) * 0.66); animation: cloud-drift var(--cloud-speed-2, 62s) linear infinite; animation-delay: -18s; }
+.cloud--3 { top: 6%; left: -260px; transform: scale(1.2); opacity: calc(var(--cloud-opacity, 0.75) * 0.53); animation: cloud-drift var(--cloud-speed-3, 80s) linear infinite; animation-delay: -40s; }
+.cloud--4 { top: 48%; left: -260px; transform: scale(0.55); opacity: calc(var(--cloud-opacity, 0.75) * 0.46); animation: cloud-drift var(--cloud-speed-4, 54s) linear infinite; animation-delay: -8s; }
 
 @keyframes cloud-drift {
     0% { transform: translateX(0); }
@@ -183,12 +228,12 @@ body.landing-body {
 .rain {
     position: absolute;
     inset: 0;
-    opacity: 0.16;
+    opacity: var(--rain-opacity, 0.16);
     background-image:
         repeating-linear-gradient(102deg, transparent 0 58px, rgba(219, 234, 254, 0.9) 58px 59px, transparent 59px 120px),
         repeating-linear-gradient(102deg, transparent 0 86px, rgba(147, 197, 253, 0.8) 86px 87px, transparent 87px 170px);
     background-size: 240px 240px, 320px 320px;
-    animation: rain-fall 0.85s linear infinite;
+    animation: rain-fall var(--rain-speed, 0.85s) linear infinite;
     mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
 }
@@ -196,6 +241,25 @@ body.landing-body {
 @keyframes rain-fall {
     from { background-position: 0 0, 0 0; }
     to { background-position: -46px 240px, -70px 320px; }
+}
+
+/* Lightning — only visible on the storm sky */
+.lightning {
+    position: absolute;
+    inset: 0;
+    display: none;
+    background: radial-gradient(60% 45% at 68% 18%, rgba(224, 242, 254, 0.75), transparent 70%);
+    opacity: 0;
+    mix-blend-mode: screen;
+    animation: lightning-flash 11s ease-in-out infinite;
+}
+
+@keyframes lightning-flash {
+    0%, 90%, 100% { opacity: 0; }
+    91% { opacity: 0.55; }
+    92% { opacity: 0.08; }
+    93.5% { opacity: 0.42; }
+    95% { opacity: 0; }
 }
 
 /* Twinkling stars in the deep gradient */
@@ -215,6 +279,455 @@ body.landing-body {
 @keyframes twinkle {
     from { opacity: 0.35; }
     to { opacity: 0.9; }
+}
+
+/* --------------------------------------------------------------------------
+   Sky variants — each page gets the atmosphere that fits its purpose
+   -------------------------------------------------------------------------- */
+
+/* Dashboard: confident, bright, no rain. */
+.sky--clear {
+    --sky-base: linear-gradient(165deg, #0ea5e9 0%, #2563eb 48%, #1e3a8a 100%);
+    --glow-a: rgba(125, 211, 252, 0.7);
+    --glow-b: rgba(56, 189, 248, 0.45);
+    --glow-c: rgba(30, 58, 138, 0.7);
+    --aurora-opacity: 0.3;
+    --cloud-color: rgba(255, 255, 255, 0.55);
+    --cloud-opacity: 0.6;
+    --cloud-speed-1: 60s;
+    --cloud-speed-2: 78s;
+    --cloud-speed-3: 96s;
+    --cloud-speed-4: 70s;
+}
+
+.sky--clear .stars,
+.sky--clear .rain,
+.sky--clear .moon {
+    display: none;
+}
+
+.sky--clear .sun {
+    opacity: 1;
+    width: 170px;
+    height: 170px;
+    top: -20px;
+    right: 8%;
+}
+
+/* Search history: a calm violet evening for looking back. */
+.sky--dusk {
+    --sky-base: linear-gradient(160deg, #4338ca 0%, #6d28d9 48%, #17143d 100%);
+    --glow-a: rgba(167, 139, 250, 0.5);
+    --glow-b: rgba(244, 114, 182, 0.28);
+    --glow-c: rgba(23, 20, 61, 0.85);
+    --aurora-a: rgba(167, 139, 250, 0.2);
+    --aurora-b: rgba(244, 114, 182, 0.06);
+    --aurora-c: rgba(99, 102, 241, 0.2);
+    --aurora-opacity: 0.7;
+    --aurora-speed: 52s;
+    --cloud-color: rgba(233, 213, 255, 0.36);
+    --cloud-opacity: 0.5;
+    --cloud-speed-1: 70s;
+    --cloud-speed-2: 88s;
+    --cloud-speed-3: 110s;
+    --cloud-speed-4: 80s;
+}
+
+.sky--dusk .sun,
+.sky--dusk .rain {
+    display: none;
+}
+
+.sky--dusk .moon {
+    display: block;
+}
+
+.sky--dusk .stars {
+    opacity: 0.85;
+}
+
+/* Results: the weather report itself gets a moody storm sky. */
+.sky--storm {
+    --sky-base: linear-gradient(165deg, #1e293b 0%, #0f172a 52%, #020617 100%);
+    --glow-a: rgba(100, 116, 139, 0.4);
+    --glow-b: rgba(56, 189, 248, 0.14);
+    --glow-c: rgba(2, 6, 23, 0.95);
+    --aurora-opacity: 0.14;
+    --aurora-speed: 64s;
+    --cloud-color: rgba(148, 163, 184, 0.32);
+    --cloud-opacity: 0.7;
+    --cloud-speed-1: 28s;
+    --cloud-speed-2: 36s;
+    --cloud-speed-3: 46s;
+    --cloud-speed-4: 34s;
+    --rain-opacity: 0.32;
+    --rain-speed: 0.55s;
+    --sky-drift-speed: 18s;
+}
+
+.sky--storm .sun,
+.sky--storm .stars,
+.sky--storm .moon {
+    display: none;
+}
+
+.sky--storm .lightning {
+    display: block;
+}
+
+.sky--storm .cloud {
+    filter: blur(3px);
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+}
+
+/* Login: a quiet aurora to say "welcome back". */
+.sky--aurora {
+    --sky-base: linear-gradient(160deg, #0c4a6e 0%, #1e1b4b 52%, #020617 100%);
+    --glow-a: rgba(45, 212, 191, 0.4);
+    --glow-b: rgba(129, 140, 248, 0.42);
+    --glow-c: rgba(2, 6, 23, 0.9);
+    --aurora-a: rgba(45, 212, 191, 0.3);
+    --aurora-b: rgba(167, 139, 250, 0.06);
+    --aurora-c: rgba(56, 189, 248, 0.28);
+    --aurora-opacity: 1;
+    --aurora-blur: 60px;
+    --aurora-speed: 26s;
+    --cloud-color: rgba(203, 213, 225, 0.22);
+    --cloud-opacity: 0.35;
+    --cloud-speed-1: 84s;
+    --cloud-speed-2: 100s;
+    --cloud-speed-3: 120s;
+    --cloud-speed-4: 92s;
+}
+
+.sky--aurora .sun,
+.sky--aurora .rain {
+    display: none;
+}
+
+.sky--aurora .moon {
+    display: block;
+    top: 10%;
+    right: 18%;
+    width: 84px;
+    height: 84px;
+    opacity: 0.8;
+}
+
+.sky--aurora .stars {
+    opacity: 0.9;
+}
+
+/* Register: a warm sunrise for a fresh start. */
+.sky--sunrise {
+    --sky-base: linear-gradient(170deg, #0c4a6e 0%, #7c2d12 54%, #4c1d95 100%);
+    --glow-a: rgba(251, 191, 36, 0.5);
+    --glow-b: rgba(244, 114, 182, 0.38);
+    --glow-c: rgba(76, 29, 149, 0.8);
+    --aurora-a: rgba(251, 191, 36, 0.16);
+    --aurora-b: rgba(244, 114, 182, 0.08);
+    --aurora-c: rgba(251, 146, 60, 0.18);
+    --aurora-opacity: 0.6;
+    --aurora-speed: 46s;
+    --cloud-color: rgba(254, 215, 170, 0.42);
+    --cloud-opacity: 0.55;
+    --cloud-speed-1: 64s;
+    --cloud-speed-2: 82s;
+    --cloud-speed-3: 100s;
+    --cloud-speed-4: 74s;
+}
+
+.sky--sunrise .rain,
+.sky--sunrise .moon {
+    display: none;
+}
+
+.sky--sunrise .stars {
+    opacity: 0.25;
+}
+
+.sky--sunrise .sun {
+    top: auto;
+    bottom: -80px;
+    right: 14%;
+    width: 230px;
+    height: 230px;
+    opacity: 0.95;
+    background: radial-gradient(circle at 35% 35%, #fff7ed, #fde68a 38%, #fb923c 72%, rgba(251, 146, 60, 0.15) 100%);
+    box-shadow:
+        0 0 70px 20px rgba(251, 146, 60, 0.45),
+        0 0 160px 60px rgba(244, 63, 94, 0.22);
+}
+
+/* Forgot password: a still, starry night. */
+.sky--night {
+    --sky-base: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #020617 100%);
+    --glow-a: rgba(59, 130, 246, 0.24);
+    --glow-b: rgba(129, 140, 248, 0.22);
+    --glow-c: rgba(2, 6, 23, 0.95);
+    --aurora-opacity: 0.28;
+    --aurora-speed: 72s;
+    --cloud-color: rgba(203, 213, 225, 0.18);
+    --cloud-opacity: 0.28;
+    --cloud-speed-1: 100s;
+    --cloud-speed-2: 120s;
+    --cloud-speed-3: 140s;
+    --cloud-speed-4: 110s;
+    --sky-drift-speed: 36s;
+}
+
+.sky--night .sun,
+.sky--night .rain {
+    display: none;
+}
+
+.sky--night .moon {
+    display: block;
+    top: 6%;
+    right: 16%;
+}
+
+.sky--night .stars {
+    opacity: 1;
+    animation-duration: 7s;
+}
+
+/* Reset password: a cool dawn after the night. */
+.sky--dawn {
+    --sky-base: linear-gradient(170deg, #1e3a8a 0%, #7e22ce 50%, #4c1d95 100%);
+    --glow-a: rgba(125, 211, 252, 0.42);
+    --glow-b: rgba(244, 114, 182, 0.34);
+    --glow-c: rgba(76, 29, 149, 0.85);
+    --aurora-a: rgba(125, 211, 252, 0.22);
+    --aurora-b: rgba(244, 114, 182, 0.08);
+    --aurora-c: rgba(99, 102, 241, 0.24);
+    --aurora-opacity: 0.55;
+    --aurora-speed: 50s;
+    --cloud-color: rgba(224, 231, 255, 0.32);
+    --cloud-opacity: 0.45;
+    --cloud-speed-1: 72s;
+    --cloud-speed-2: 90s;
+    --cloud-speed-3: 108s;
+    --cloud-speed-4: 84s;
+}
+
+.sky--dawn .rain,
+.sky--dawn .moon {
+    display: none;
+}
+
+.sky--dawn .stars {
+    opacity: 0.35;
+}
+
+.sky--dawn .sun {
+    top: auto;
+    bottom: -95px;
+    right: 18%;
+    width: 190px;
+    height: 190px;
+    opacity: 0.9;
+}
+
+/* Extra weather layers used by the results page so the backdrop can match
+   the forecast that was actually returned. */
+.snow {
+    position: absolute;
+    inset: -10% 0 0;
+    display: none;
+    opacity: 0.75;
+    background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.95) 1.6px, transparent 2.6px),
+        radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.8) 2px, transparent 3px),
+        radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.7) 1.4px, transparent 2.4px);
+    background-size: 160px 160px, 240px 240px, 320px 320px;
+    animation: snow-fall 14s linear infinite;
+}
+
+.mist {
+    position: absolute;
+    inset: 0;
+    display: none;
+    background:
+        linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.4), transparent),
+        linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    filter: blur(18px);
+    animation: mist-drift 22s ease-in-out infinite alternate;
+}
+
+.shooting-star {
+    position: absolute;
+    display: none;
+    width: 150px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff);
+    transform: rotate(32deg);
+    opacity: 0;
+}
+
+.shooting-star--1 { top: 16%; left: 6%; animation: shoot 8s ease-in infinite; }
+.shooting-star--2 { top: 34%; left: 58%; animation: shoot 11s ease-in infinite; animation-delay: 3.5s; }
+.shooting-star--3 { top: 62%; left: 24%; animation: shoot 9s ease-in infinite; animation-delay: 6s; }
+
+@keyframes snow-fall {
+    from { background-position: 0 -160px, 0 -240px, 0 -320px; }
+    to { background-position: 30px 160px, -40px 240px, 20px 320px; }
+}
+
+@keyframes mist-drift {
+    from { transform: translate3d(-3%, 0, 0) scale(1.02); opacity: 0.55; }
+    to { transform: translate3d(3%, 0, 0) scale(1.08); opacity: 0.85; }
+}
+
+@keyframes shoot {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(32deg); }
+    8% { opacity: 1; }
+    26% { opacity: 0; transform: translate3d(42vw, 26vh, 0) rotate(32deg); }
+    100% { opacity: 0; transform: translate3d(42vw, 26vh, 0) rotate(32deg); }
+}
+
+/* The landing page keeps the base sky above (sun, stars, clouds and light rain). */
+
+/* Generic bright day (fallback for pages that do not pick a variant). */
+.sky--day {
+    --sky-base: linear-gradient(165deg, #0ea5e9 0%, #2563eb 48%, #1e3a8a 100%);
+    --glow-a: rgba(125, 211, 252, 0.7);
+    --glow-b: rgba(56, 189, 248, 0.45);
+    --glow-c: rgba(30, 58, 138, 0.7);
+    --aurora-opacity: 0.3;
+    --cloud-color: rgba(255, 255, 255, 0.55);
+    --cloud-opacity: 0.6;
+    --cloud-speed-1: 60s;
+    --cloud-speed-2: 78s;
+    --cloud-speed-3: 96s;
+    --cloud-speed-4: 70s;
+}
+
+.sky--day .rain,
+.sky--day .stars,
+.sky--day .moon {
+    display: none;
+}
+
+.sky--day .sun {
+    opacity: 1;
+}
+
+/* Overcast: pale, quiet clouds. */
+.sky--cloudy {
+    --sky-base: linear-gradient(165deg, #64748b 0%, #475569 48%, #334155 100%);
+    --glow-a: rgba(226, 232, 240, 0.4);
+    --glow-b: rgba(203, 213, 225, 0.28);
+    --glow-c: rgba(30, 41, 59, 0.85);
+    --aurora-opacity: 0.12;
+    --cloud-color: rgba(241, 245, 249, 0.5);
+    --cloud-opacity: 0.7;
+    --cloud-speed-1: 54s;
+    --cloud-speed-2: 70s;
+    --cloud-speed-3: 88s;
+    --cloud-speed-4: 64s;
+}
+
+.sky--cloudy .rain,
+.sky--cloudy .stars,
+.sky--cloudy .moon {
+    display: none;
+}
+
+.sky--cloudy .sun {
+    opacity: 0.35;
+    filter: saturate(0.6);
+}
+
+/* Rain showers. */
+.sky--rain {
+    --sky-base: linear-gradient(165deg, #334155 0%, #1e293b 50%, #0f172a 100%);
+    --glow-a: rgba(148, 163, 184, 0.35);
+    --glow-b: rgba(56, 189, 248, 0.14);
+    --glow-c: rgba(2, 6, 23, 0.9);
+    --aurora-opacity: 0.14;
+    --cloud-color: rgba(148, 163, 184, 0.35);
+    --cloud-opacity: 0.7;
+    --cloud-speed-1: 30s;
+    --cloud-speed-2: 40s;
+    --cloud-speed-3: 50s;
+    --cloud-speed-4: 36s;
+    --rain-opacity: 0.3;
+    --rain-speed: 0.65s;
+    --sky-drift-speed: 20s;
+}
+
+.sky--rain .sun,
+.sky--rain .stars,
+.sky--rain .moon {
+    display: none;
+}
+
+.sky--rain .cloud {
+    filter: blur(3px);
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.4);
+}
+
+/* Snowfall. */
+.sky--snow {
+    --sky-base: linear-gradient(165deg, #0c4a6e 0%, #0369a1 40%, #1e3a8a 100%);
+    --glow-a: rgba(224, 242, 254, 0.5);
+    --glow-b: rgba(148, 197, 253, 0.4);
+    --glow-c: rgba(30, 64, 175, 0.7);
+    --aurora-opacity: 0.12;
+    --cloud-color: rgba(248, 250, 252, 0.6);
+    --cloud-opacity: 0.65;
+    --cloud-speed-1: 72s;
+    --cloud-speed-2: 90s;
+    --cloud-speed-3: 108s;
+    --cloud-speed-4: 84s;
+}
+
+.sky--snow .rain,
+.sky--snow .sun,
+.sky--snow .stars,
+.sky--snow .moon {
+    display: none;
+}
+
+.sky--snow .snow {
+    display: block;
+}
+
+/* Fog / low visibility. */
+.sky--mist {
+    --sky-base: linear-gradient(165deg, #475569 0%, #334155 50%, #1e293b 100%);
+    --glow-a: rgba(255, 255, 255, 0.36);
+    --glow-b: rgba(226, 232, 240, 0.24);
+    --glow-c: rgba(15, 23, 42, 0.85);
+    --aurora-opacity: 0.1;
+    --cloud-color: rgba(248, 250, 252, 0.4);
+    --cloud-opacity: 0.55;
+    --cloud-speed-1: 90s;
+    --cloud-speed-2: 110s;
+    --cloud-speed-3: 130s;
+    --cloud-speed-4: 100s;
+}
+
+.sky--mist .rain,
+.sky--mist .stars,
+.sky--mist .moon {
+    display: none;
+}
+
+.sky--mist .sun {
+    opacity: 0.3;
+    filter: blur(2px);
+}
+
+.sky--mist .mist {
+    display: block;
+}
+
+/* Shooting stars for the quiet night sky. */
+.sky--night .shooting-star {
+    display: block;
 }
 
 /* --------------------------------------------------------------------------
@@ -240,6 +753,80 @@ body.landing-body {
     -webkit-backdrop-filter: blur(22px) saturate(150%);
     backdrop-filter: blur(22px) saturate(150%);
     box-shadow: 0 30px 80px -30px rgba(2, 6, 23, 0.75);
+}
+
+/* Shared inner-page surfaces */
+.auth-card {
+    width: 100%;
+    max-width: 28rem;
+    border-radius: 1.75rem;
+    padding: 2rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(219, 234, 254, 0.9);
+}
+
+.form-input {
+    width: 100%;
+    border-radius: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.35);
+    padding: 0.8rem 1rem;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.form-input::placeholder {
+    color: rgba(191, 219, 254, 0.5);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: rgba(125, 211, 252, 0.7);
+    background: rgba(15, 23, 42, 0.5);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+.form-input.is-invalid {
+    border-color: rgba(248, 113, 113, 0.8);
+}
+
+.form-error {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: #fca5a5;
+}
+
+.form-alert {
+    margin-bottom: 1rem;
+    border-radius: 0.85rem;
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+}
+
+.form-alert--success {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(74, 222, 128, 0.35);
+    color: #bbf7d0;
+}
+
+.text-link {
+    color: #7dd3fc;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.text-link:hover {
+    color: #e0f2fe;
+    text-decoration: underline;
 }
 
 .section-eyebrow {
